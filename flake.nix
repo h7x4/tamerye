@@ -69,6 +69,21 @@
     in {
       default = self.packages.${system}.tamerye-shared-lib-crane;
 
+      tamerye-shared-lib = pkgs.rustPlatform.buildRustPackage {
+        pname = "tamerye-shared-lib";
+        version = cargoToml.package.version;
+        inherit src;
+
+        cargoLock.lockFile = ./Cargo.lock;
+
+        strictDeps = true;
+        doCheck = false;
+
+        nativeBuildInputs = with pkgs; [
+          rustfmt
+        ];
+      };
+
       tamerye-shared-lib-crane = craneLib.buildPackage {
         pname = "tamerye-shared-lib";
         version = cargoToml.package.version;
