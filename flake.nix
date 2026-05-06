@@ -75,6 +75,7 @@
         inherit src;
 
         strictDeps = true;
+        doCheck = false;
 
         cargoArtifacts = craneLib.buildDepsOnly {
           inherit src;
@@ -86,7 +87,9 @@
         pname = "tamerye-static-lib";
         version = cargoToml.package.version;
         inherit src;
+
         strictDeps = true;
+        doCheck = false;
 
         postPatch = ''
           '${lib.getExe pkgs.yq-go}' '.lib.crate-type = [ "staticlib" ]' --inplace Cargo.toml
@@ -106,6 +109,32 @@
         };
 
         cargoExtraArgs = lib.escapeShellArgs [ "--features" "static" ];
+      };
+
+      tamerye-tests = craneLib.cargoNextest {
+        pname = "tamerye-tests";
+        version = cargoToml.package.version;
+        inherit src;
+        strictDeps = true;
+
+        buildInputs = with pkgs; [
+          sqlite
+        ];
+
+        cargoArtifacts = craneLib.buildDepsOnly {
+          inherit src;
+          strictDeps = true;
+
+          buildInputs = with pkgs; [
+            sqlite
+          ];
+        };
+
+        cargoExtraArgs = lib.escapeShellArgs [ "--features" "static" ];
+
+        partitions = 1;
+        partitionType = "count";
+        cargoNextestPartitionsExtraArgs = "--no-tests=pass";
       };
     });
   };
