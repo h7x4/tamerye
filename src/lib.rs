@@ -1,30 +1,151 @@
+mod kana_transliteration;
+
 use sqlite3_ext::{
     Connection, FromValue, Result, ValueRef, ValueType, function::Context, sqlite3_ext_fn,
     sqlite3_ext_main,
 };
 
-fn add(a: i32, b: i32) -> i32 {
-    a + b
-}
+use crate::kana_transliteration::{
+    transliterate_fullwidth_katakana_to_halfwidth_katakana,
+    transliterate_fullwidth_romaji_to_halfwidth_romaji,
+    transliterate_halfwidth_katakana_to_fullwidth_katakana,
+    transliterate_halfwidth_romaji_to_fullwidth_romaji, transliterate_hiragana_to_katakana,
+    transliterate_katakana_to_hiragana,
+};
 
-#[sqlite3_ext_fn(n_args = 2, deterministic)]
-fn add_sqlite(ctx: &mut Context, args: &mut [&mut ValueRef]) -> Result<()> {
-    if args[0].value_type() != ValueType::Integer || args[1].value_type() != ValueType::Integer {
+#[sqlite3_ext_fn(n_args = 1, deterministic)]
+fn hiragana_to_katakana(ctx: &mut Context, args: &mut [&mut ValueRef]) -> Result<()> {
+    if args[0].value_type() != ValueType::Text {
         return Err(sqlite3_ext::Error::Module(
-            "myadd requires both arguments to be an integer".to_string(),
+            "hiragana_to_katakana requires a string argument".to_string(),
         ));
     }
 
-    let a = args[0].get_i32();
-    let b = args[1].get_i32();
-    let result = add(a, b);
+    let arg = args[0].get_str()?;
+    let result = transliterate_hiragana_to_katakana(arg);
+    ctx.set_result(result)?;
+    Ok(())
+}
+
+#[sqlite3_ext_fn(n_args = 1, deterministic)]
+fn katakana_to_hiragana(ctx: &mut Context, args: &mut [&mut ValueRef]) -> Result<()> {
+    if args[0].value_type() != ValueType::Text {
+        return Err(sqlite3_ext::Error::Module(
+            "katakana_to_hiragana requires a string argument".to_string(),
+        ));
+    }
+
+    let arg = args[0].get_str()?;
+    let result = transliterate_katakana_to_hiragana(arg);
+    ctx.set_result(result)?;
+    Ok(())
+}
+
+#[sqlite3_ext_fn(n_args = 1, deterministic)]
+fn fullwidth_romaji_to_halfwidth_romaji(
+    ctx: &mut Context,
+    args: &mut [&mut ValueRef],
+) -> Result<()> {
+    if args[0].value_type() != ValueType::Text {
+        return Err(sqlite3_ext::Error::Module(
+            "fullwidth_romaji_to_halfwidth_romaji requires a string argument".to_string(),
+        ));
+    }
+
+    let arg = args[0].get_str()?;
+    let result = transliterate_fullwidth_romaji_to_halfwidth_romaji(arg);
+    ctx.set_result(result)?;
+    Ok(())
+}
+
+#[sqlite3_ext_fn(n_args = 1, deterministic)]
+fn halfwidth_romaji_to_fullwidth_romaji(
+    ctx: &mut Context,
+    args: &mut [&mut ValueRef],
+) -> Result<()> {
+    if args[0].value_type() != ValueType::Text {
+        return Err(sqlite3_ext::Error::Module(
+            "halfwidth_romaji_to_fullwidth_romaji requires a string argument".to_string(),
+        ));
+    }
+
+    let arg = args[0].get_str()?;
+    let result = transliterate_halfwidth_romaji_to_fullwidth_romaji(arg);
+    ctx.set_result(result)?;
+    Ok(())
+}
+
+#[sqlite3_ext_fn(n_args = 1, deterministic)]
+fn fullwidth_katakana_to_halfwidth_katakana(
+    ctx: &mut Context,
+    args: &mut [&mut ValueRef],
+) -> Result<()> {
+    if args[0].value_type() != ValueType::Text {
+        return Err(sqlite3_ext::Error::Module(
+            "fullwidth_katakana_to_halfwidth_katakana requires a string argument".to_string(),
+        ));
+    }
+
+    let arg = args[0].get_str()?;
+    let result = transliterate_fullwidth_katakana_to_halfwidth_katakana(arg);
+    ctx.set_result(result)?;
+    Ok(())
+}
+
+#[sqlite3_ext_fn(n_args = 1, deterministic)]
+fn halfwidth_katakana_to_fullwidth_katakana(
+    ctx: &mut Context,
+    args: &mut [&mut ValueRef],
+) -> Result<()> {
+    if args[0].value_type() != ValueType::Text {
+        return Err(sqlite3_ext::Error::Module(
+            "halfwidth_katakana_to_fullwidth_katakana requires a string argument".to_string(),
+        ));
+    }
+
+    let arg = args[0].get_str()?;
+    let result = transliterate_halfwidth_katakana_to_fullwidth_katakana(arg);
     ctx.set_result(result)?;
     Ok(())
 }
 
 #[sqlite3_ext_main(persistent)]
 fn init(db: &Connection) -> Result<()> {
-    db.create_scalar_function("myadd", &ADD_SQLITE_OPTS, add_sqlite)?;
+    db.create_scalar_function(
+        "hiragana_to_katakana",
+        &HIRAGANA_TO_KATAKANA_OPTS,
+        hiragana_to_katakana,
+    )?;
+
+    db.create_scalar_function(
+        "katakana_to_hiragana",
+        &KATAKANA_TO_HIRAGANA_OPTS,
+        katakana_to_hiragana,
+    )?;
+
+    db.create_scalar_function(
+        "fullwidth_romaji_to_halfwidth_romaji",
+        &FULLWIDTH_ROMAJI_TO_HALFWIDTH_ROMAJI_OPTS,
+        fullwidth_romaji_to_halfwidth_romaji,
+    )?;
+
+    db.create_scalar_function(
+        "halfwidth_romaji_to_fullwidth_romaji",
+        &HALFWIDTH_ROMAJI_TO_FULLWIDTH_ROMAJI_OPTS,
+        halfwidth_romaji_to_fullwidth_romaji,
+    )?;
+
+    db.create_scalar_function(
+        "fullwidth_katakana_to_halfwidth_katakana",
+        &FULLWIDTH_KATAKANA_TO_HALFWIDTH_KATAKANA_OPTS,
+        fullwidth_katakana_to_halfwidth_katakana,
+    )?;
+
+    db.create_scalar_function(
+        "halfwidth_katakana_to_fullwidth_katakana",
+        &HALFWIDTH_KATAKANA_TO_FULLWIDTH_KATAKANA_OPTS,
+        halfwidth_katakana_to_fullwidth_katakana,
+    )?;
 
     Ok(())
 }
@@ -41,44 +162,23 @@ mod test {
     }
 
     #[test]
-    fn test_working() -> Result<()> {
+    fn test_basic_sqlite_query() -> Result<()> {
         let conn = setup()?;
-        let results: Vec<i64> = conn
-            .prepare("SELECT myadd(10, 20)")?
+        let results: Vec<_> = conn
+            .prepare(
+                "SELECT
+                hiragana_to_katakana('ひらがな'),
+                katakana_to_hiragana('カタカナ')
+            ",
+            )?
             .query(())?
-            .map(|row| Ok(row[0].get_i64()))
+            .map(|row| Ok((row[0].get_str()?.to_string(), row[1].get_str()?.to_string())))
             .collect()?;
-        assert_eq!(results, vec![30]);
-
-        Ok(())
-    }
-
-    #[test]
-    fn test_wrong_arg_number() -> Result<()> {
-        let conn = setup()?;
-        let result = conn.prepare("SELECT myadd(10)");
         assert_eq!(
-            result.unwrap_err(),
-            Error::Sqlite(
-                1,
-                Some("wrong number of arguments to function myadd()".to_string()),
-            )
+            results,
+            vec![("ヒラガナ".to_string(), "かたかな".to_string())]
         );
-        Ok(())
-    }
 
-    #[test]
-    fn test_wrong_arg_type() -> Result<()> {
-        let conn = setup()?;
-        let mut statement = conn.prepare("SELECT myadd(10, 'hello!')")?;
-        let result = statement.query(())?.next();
-        assert_eq!(
-            result.unwrap_err(),
-            Error::Sqlite(
-                1,
-                Some("myadd requires both arguments to be an integer".to_string()),
-            )
-        );
         Ok(())
     }
 }
