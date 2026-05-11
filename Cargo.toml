@@ -7,7 +7,8 @@ edition = "2024"
 crate-type = [ "cdylib" ]
 
 [dependencies]
-sqlite3_ext = { version = "0.2.0" }
+# sqlite3_ext = { version = "0.2.0" }
+sqlite3_ext = { git = "https://github.com/h7x4/sqlite3_ext", branch = "aarch64-cross-compilation-fixes" }
 
 [features]
 default = [ ]

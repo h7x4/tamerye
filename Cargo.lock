@@ -190,8 +190,7 @@ dependencies = [
 [[package]]
 name = "sqlite3_ext"
 version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0758470d3ad4cbd0b7e9db9963f4d1e391bbfc3aa20a9b99e9ffd6a48ea5e4a"
+source = "git+https://github.com/h7x4/sqlite3_ext?branch=aarch64-cross-compilation-fixes#47bbb3799d34b5fefb635a7e00320398594aa61d"
 dependencies = [
  "bitflags 1.3.2",
  "fallible-iterator",
@@ -209,8 +208,7 @@ dependencies = [
 [[package]]
 name = "sqlite3_ext_macro"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6ffb10e1a709864af4e8f6f08e23aae0eaebb81be9e3ae77e6052b6781c469d"
+source = "git+https://github.com/h7x4/sqlite3_ext?branch=aarch64-cross-compilation-fixes#47bbb3799d34b5fefb635a7e00320398594aa61d"
 dependencies = [
  "convert_case",
  "proc-macro2",

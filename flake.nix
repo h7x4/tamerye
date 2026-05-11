@@ -66,6 +66,29 @@
       cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
     in forAllSystems (system: pkgs: _: let
       craneLib = (crane.mkLib pkgs).overrideToolchain (p: p.rust-bin.stable.latest.default);
+
+      androidPkgs = import nixpkgs {
+        config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+          "aarch64-unknown-linux-android-ndk-toolchain"
+          "aarch64-unknown-linux-android-ndk-toolchain-wrapper"
+          "android-sdk-ndk"
+          "android-sdk-platform-tools"
+          "ndk"
+          "platform-tools"
+        ];
+        localSystem = system;
+        crossSystem = lib.systems.examples.aarch64-android-prebuilt;
+        overlays = [
+          (import rust-overlay)
+        ];
+      };
+
+      cargoLock = {
+        lockFile = ./Cargo.lock;
+        outputHashes = {
+          "sqlite3_ext-0.2.0" = "sha256-DdLEHzheF/OPp4/qMuRSvtw+K6SeFU2+AHdQRu6z1lY=";
+        };
+      };
     in {
       default = self.packages.${system}.tamerye-shared-lib-crane;
 
@@ -74,12 +97,27 @@
         version = cargoToml.package.version;
         inherit src;
 
-        cargoLock.lockFile = ./Cargo.lock;
+        inherit cargoLock;
 
         strictDeps = true;
         doCheck = false;
 
         nativeBuildInputs = with pkgs; [
+          rustfmt
+        ];
+      };
+
+      tamerye-shared-lib-android = androidPkgs.rustPlatform.buildRustPackage {
+        pname = "tamerye-shared-lib-android";
+        version = cargoToml.package.version;
+        inherit src;
+
+        inherit cargoLock;
+
+        strictDeps = true;
+        doCheck = false;
+
+        nativeBuildInputs = with androidPkgs; [
           rustfmt
         ];
       };
