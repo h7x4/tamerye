@@ -85,9 +85,6 @@
 
       cargoLock = {
         lockFile = ./Cargo.lock;
-        outputHashes = {
-          "sqlite3_ext-0.2.0" = "sha256-DdLEHzheF/OPp4/qMuRSvtw+K6SeFU2+AHdQRu6z1lY=";
-        };
       };
     in {
       default = self.packages.${system}.tamerye-shared-lib-crane;
