@@ -15,6 +15,27 @@
         "type": "github"
       }
     },
+    "nix-sqlite": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1779411945,
+        "narHash": "sha256-8aCvP/VXmhephNNTlpjKApCV1Qf4Uq/j/KBSPq6KFes=",
+        "ref": "main",
+        "rev": "8d0ea0b23b2f8bcddc9fbbd4cec2e1c00090dde1",
+        "revCount": 20,
+        "type": "git",
+        "url": "https://git.pvv.ntnu.no/mugiten/nix-custom-sqlite.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.pvv.ntnu.no/mugiten/nix-custom-sqlite.git"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1778869304,
@@ -34,6 +55,7 @@
     "root": {
       "inputs": {
         "crane": "crane",
+        "nix-sqlite": "nix-sqlite",
         "nixpkgs": "nixpkgs",
         "rust-overlay": "rust-overlay"
       }
