@@ -54,6 +54,12 @@
       };
     });
 
+    overlays.default = final: prev: {
+      tamerye-sqlite = self.packages.${final.system}.sqlite-tamerye-static;
+      tamerye-sqlite-cli = self.packages.${final.system}.sqlite-tamerye-static-cli;
+      tamerye-sqlite-android-shared-lib = self.packages.${final.system}.tamerye-shared-lib-android;
+    };
+
     packages = let
       src = builtins.filterSource (path: type: let
         baseName = baseNameOf (toString path);
@@ -216,6 +222,20 @@
       };
 
       sqlite-tamerye-static = let
+        custom-sqlite = nix-sqlite.mkSqlite {
+          inherit pkgs;
+          enableInteractive = true;
+          # features = {
+          #   ENABLE_COLUMN_METADATA = true;
+          # };
+          extensions = [{
+            library = "${self.packages.${system}.tamerye-static-lib-crane}/lib/libtamerye.a";
+            init = "sqlite3_tamerye_init";
+          }];
+        };
+      in custom-sqlite.sqlite;
+
+      sqlite-tamerye-static-cli = let
         custom-sqlite = nix-sqlite.mkSqlite {
           inherit pkgs;
           enableInteractive = true;

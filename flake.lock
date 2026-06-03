@@ -22,11 +22,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1780212749,
-        "narHash": "sha256-wI0Q3Gc8xMRDRaL/LXq6hafF51xhZxSpGinW/NMqltQ=",
+        "lastModified": 1780224621,
+        "narHash": "sha256-mGAHKHEzh+J83GzYCyuM6xdfBPFYTBjNAmDmbHKRZ5U=",
         "ref": "main",
-        "rev": "872584dee2e7dd460509ec9b97c914b8f04442e4",
-        "revCount": 22,
+        "rev": "8afa09b948ec5ccbe488c21d14d458060720d313",
+        "revCount": 28,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/mugiten/nix-custom-sqlite.git"
       },
