@@ -20,6 +20,112 @@ fn transpose_codepoints_in_range(
         .collect()
 }
 
+fn hiragana_vowel_map(hiragana: char) -> Option<char> {
+    match hiragana {
+        'あ' | 'ぁ' => Some('あ'),
+        'い' | 'ぃ' => Some('い'),
+        'う' | 'ぅ' => Some('う'),
+        'え' | 'ぇ' => Some('え'),
+        'お' | 'ぉ' => Some('お'),
+        'か' | 'が' => Some('あ'),
+        'き' | 'ぎ' => Some('い'),
+        'く' | 'ぐ' => Some('う'),
+        'け' | 'げ' => Some('え'),
+        'こ' | 'ご' => Some('お'),
+        'さ' | 'ざ' => Some('あ'),
+        'し' | 'じ' => Some('い'),
+        'す' | 'ず' => Some('う'),
+        'せ' | 'ぜ' => Some('え'),
+        'そ' | 'ぞ' => Some('お'),
+        'た' | 'だ' => Some('あ'),
+        'ち' | 'ぢ' => Some('い'),
+        'つ' | 'づ' => Some('う'),
+        'て' | 'で' => Some('え'),
+        'と' | 'ど' => Some('お'),
+        'な' => Some('あ'),
+        'に' => Some('い'),
+        'ぬ' => Some('う'),
+        'ね' => Some('え'),
+        'の' => Some('お'),
+        'は' | 'ば' | 'ぱ' => Some('あ'),
+        'ひ' | 'び' | 'ぴ' => Some('い'),
+        'ふ' | 'ぶ' | 'ぷ' => Some('う'),
+        'へ' | 'べ' | 'ぺ' => Some('え'),
+        'ほ' | 'ぼ' | 'ぽ' => Some('お'),
+        'ま' => Some('あ'),
+        'み' => Some('い'),
+        'む' => Some('う'),
+        'め' => Some('え'),
+        'も' => Some('お'),
+        'や' | 'ゃ' => Some('あ'),
+        'ゆ' | 'ゅ' => Some('う'),
+        'よ' | 'ょ' => Some('お'),
+        'ら' => Some('あ'),
+        'り' => Some('い'),
+        'る' => Some('う'),
+        'れ' => Some('え'),
+        'ろ' => Some('お'),
+        'わ' => Some('あ'),
+        'ゐ' => Some('い'),
+        'ゑ' => Some('え'),
+        'を' => Some('お'),
+        _ => None,
+    }
+}
+
+fn katakana_vowel_map(katakana: char) -> Option<char> {
+    match katakana {
+        'ア' | 'ァ' => Some('ア'),
+        'イ' | 'ィ' => Some('イ'),
+        'ウ' | 'ゥ' => Some('ウ'),
+        'エ' | 'ェ' => Some('エ'),
+        'オ' | 'ォ' => Some('オ'),
+        'カ' | 'ガ' => Some('ア'),
+        'キ' | 'ギ' => Some('イ'),
+        'ク' | 'グ' => Some('ウ'),
+        'ケ' | 'ゲ' => Some('エ'),
+        'コ' | 'ゴ' => Some('オ'),
+        'サ' | 'ザ' => Some('ア'),
+        'シ' | 'ジ' => Some('イ'),
+        'ス' | 'ズ' => Some('ウ'),
+        'セ' | 'ゼ' => Some('エ'),
+        'ソ' | 'ゾ' => Some('オ'),
+        'タ' | 'ダ' => Some('ア'),
+        'チ' | 'ヂ' => Some('イ'),
+        'ツ' | 'ヅ' => Some('ウ'),
+        'テ' | 'デ' => Some('エ'),
+        'ト' | 'ド' => Some('オ'),
+        'ナ' => Some('ア'),
+        'ニ' => Some('イ'),
+        'ヌ' => Some('ウ'),
+        'ネ' => Some('エ'),
+        'ノ' => Some('オ'),
+        'ハ' | 'バ' | 'パ' => Some('ア'),
+        'ヒ' | 'ビ' | 'ピ' => Some('イ'),
+        'フ' | 'ブ' | 'プ' => Some('ウ'),
+        'ヘ' | 'ベ' | 'ペ' => Some('エ'),
+        'ホ' | 'ボ' | 'ポ' => Some('オ'),
+        'マ' => Some('ア'),
+        'ミ' => Some('イ'),
+        'ム' => Some('ウ'),
+        'メ' => Some('エ'),
+        'モ' => Some('オ'),
+        'ヤ' | 'ャ' => Some('ア'),
+        'ユ' | 'ュ' => Some('ウ'),
+        'ヨ' | 'ョ' => Some('オ'),
+        'ラ' => Some('ア'),
+        'リ' => Some('イ'),
+        'ル' => Some('ウ'),
+        'レ' => Some('エ'),
+        'ロ' => Some('オ'),
+        'ワ' => Some('ア'),
+        'ヰ' => Some('イ'),
+        'ヱ' => Some('エ'),
+        'ヲ' => Some('オ'),
+        _ => None,
+    }
+}
+
 // See charts:
 // - Basic Latin: https://www.unicode.org/charts/PDF/U0000.pdf
 // - Hiragana: https://www.unicode.org/charts/PDF/U3040.pdf
@@ -27,11 +133,55 @@ fn transpose_codepoints_in_range(
 // - Halfwidth characters: https://www.unicode.org/charts/PDF/UFF00.pdf
 
 pub fn transliterate_katakana_to_hiragana(katakana: &str) -> String {
-    transpose_codepoints_in_range(katakana, -96, 12449, 12534)
+    let first_pass = transpose_codepoints_in_range(katakana, -96, 12449, 12534);
+
+    // Find instances of long vowel marks (ー), and convert them into long vowels.
+
+    // TODO: don't create a new result, just mutate the first pass in-place.
+    let chars = first_pass.chars().collect::<Vec<_>>();
+    let mut result = String::with_capacity(chars.len());
+
+    for (i, c) in chars.iter().enumerate() {
+        if *c == 'ー' {
+            if i == 0 {
+                result.push('ー');
+            } else {
+                let prev_char = result.chars().last().unwrap();
+                if let Some(vowel) = hiragana_vowel_map(prev_char) {
+                    result.push(vowel);
+                } else {
+                    result.push('ー');
+                }
+            }
+        } else {
+            result.push(*c);
+        }
+    }
+
+    result
 }
 
 pub fn transliterate_hiragana_to_katakana(hiragana: &str) -> String {
-    transpose_codepoints_in_range(hiragana, 96, 12353, 12438)
+    let first_pass = transpose_codepoints_in_range(hiragana, 96, 12353, 12438);
+
+    // TODO: don't create a new result, just mutate the first pass in-place.
+    // Find instances of long vowels, and convert them into long vowel marks (ー).
+    let chars = first_pass.chars().collect::<Vec<_>>();
+    let mut result = String::with_capacity(chars.len());
+
+    for i in 0..chars.len() {
+        if i == 0 {
+            result.push(chars[i]);
+        } else if ['ア', 'イ', 'ウ', 'エ', 'オ'].contains(&chars[i])
+            && (katakana_vowel_map(chars[i - 1]) == Some(chars[i]) || chars[i - 1] == 'ー')
+        {
+            result.push('ー');
+        } else {
+            result.push(chars[i]);
+        }
+    }
+
+    result
 }
 
 pub fn transliterate_fullwidth_romaji_to_halfwidth_romaji(halfwidth: &str) -> String {
@@ -335,8 +485,40 @@ mod tests {
     }
 
     #[test]
+    fn test_katakana_to_hiragana_long_vocal_to_dash() {
+        assert_eq!(
+            transliterate_katakana_to_hiragana("カタカナー"),
+            "かたかなあ"
+        );
+    }
+
+    #[test]
+    fn test_katakana_to_hiragana_double_long_vocal_to_double_dash() {
+        assert_eq!(
+            transliterate_katakana_to_hiragana("カタカナーー"),
+            "かたかなああ"
+        );
+    }
+
+    #[test]
     fn test_hiragana_to_katakana() {
         assert_eq!(transliterate_hiragana_to_katakana("ひらがな"), "ヒラガナ");
+    }
+
+    #[test]
+    fn test_hiragana_to_katakana_dash_to_long_vocal() {
+        assert_eq!(
+            transliterate_hiragana_to_katakana("ひらがなあ"),
+            "ヒラガナー"
+        );
+    }
+
+    #[test]
+    fn test_hiragana_to_katakana_double_dash_to_double_vocal() {
+        assert_eq!(
+            transliterate_hiragana_to_katakana("ひらがなああ"),
+            "ヒラガナーー"
+        );
     }
 
     #[test]
