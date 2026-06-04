@@ -1,12 +1,14 @@
 use crate::kana_transliteration::{
-    transliterate_fullwidth_romaji_to_halfwidth_romaji,
-    transliterate_halfwidth_katakana_to_fullwidth_katakana, transliterate_katakana_to_hiragana,
+    expand_hiragana_long_vowel_marks_in_place, transliterate_fullwidth_romaji_to_halfwidth_romaji,
+    transliterate_halfwidth_katakana_to_fullwidth_katakana,
+    transliterate_katakana_to_hiragana_script_only_in_place,
 };
 
 pub fn normalize_japanese_text(text: &str) -> String {
-    let text = transliterate_halfwidth_katakana_to_fullwidth_katakana(text);
-    let text = transliterate_katakana_to_hiragana(&text);
-    
+    let mut text = transliterate_halfwidth_katakana_to_fullwidth_katakana(text);
+    transliterate_katakana_to_hiragana_script_only_in_place(&mut text);
+    expand_hiragana_long_vowel_marks_in_place(&mut text);
+
     transliterate_fullwidth_romaji_to_halfwidth_romaji(&text)
 }
 

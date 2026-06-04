@@ -1,4 +1,6 @@
-use crate::util::transpose_codepoints_in_range;
+use crate::util::{
+    replace_char_in_place, transpose_codepoints_in_range, transpose_codepoints_in_range_in_place,
+};
 
 fn hiragana_vowel_map(hiragana: char) -> Option<char> {
     match hiragana {
@@ -114,52 +116,80 @@ fn katakana_vowel_map(katakana: char) -> Option<char> {
 // - Katakana: https://www.unicode.org/charts/PDF/U30A0.pdf
 // - Halfwidth and Fullwidth Forms: https://www.unicode.org/charts/PDF/UFF00.pdf
 
-pub fn transliterate_katakana_to_hiragana(katakana: &str) -> String {
-    let first_pass = transpose_codepoints_in_range(katakana, -96, 'ァ'.into(), 'ヶ'.into());
+pub(crate) fn transliterate_katakana_to_hiragana_script_only_in_place(katakana: &mut String) {
+    transpose_codepoints_in_range_in_place(katakana, -96, 'ァ'.into(), 'ヶ'.into());
 
-    // TODO: don't create a new result, just mutate the first pass in-place.
-    let chars = first_pass.chars().collect::<Vec<_>>();
-    let mut result = String::with_capacity(chars.len());
+    let mut byte_index = 0;
+    let mut previous_result_char = None;
 
-    for (i, c) in chars.iter().enumerate() {
-        match *c {
-            'ー' if i > 0 => {
-                let prev_char = result.chars().last().unwrap();
-                if let Some(vowel) = hiragana_vowel_map(prev_char) {
-                    result.push(vowel);
-                } else {
-                    result.push('ー');
-                }
-            }
-            'ヽ' if i > 0 => result.push('ゝ'),
-            'ヾ' if i > 0 => result.push('ゞ'),
-            _ => result.push(*c),
-        }
+    while byte_index < katakana.len() {
+        let c = katakana[byte_index..].chars().next().unwrap();
+        let replacement = match c {
+            'ヽ' if previous_result_char.is_some() => 'ゝ',
+            'ヾ' if previous_result_char.is_some() => 'ゞ',
+            _ => c,
+        };
+
+        replace_char_in_place(katakana, byte_index, c, replacement);
+        previous_result_char = Some(replacement);
+        byte_index += c.len_utf8();
     }
+}
 
+pub(crate) fn expand_hiragana_long_vowel_marks_in_place(text: &mut String) {
+    let mut byte_index = 0;
+    let mut previous_result_char = None;
+
+    while byte_index < text.len() {
+        let c = text[byte_index..].chars().next().unwrap();
+        let replacement = match c {
+            'ー' => previous_result_char
+                .and_then(hiragana_vowel_map)
+                .unwrap_or('ー'),
+            _ => c,
+        };
+
+        replace_char_in_place(text, byte_index, c, replacement);
+        previous_result_char = Some(replacement);
+        byte_index += c.len_utf8();
+    }
+}
+
+pub fn transliterate_katakana_to_hiragana(katakana: &str) -> String {
+    let mut result = katakana.to_string();
+    transliterate_katakana_to_hiragana_script_only_in_place(&mut result);
+    expand_hiragana_long_vowel_marks_in_place(&mut result);
     result
 }
 
-pub fn transliterate_hiragana_to_katakana(hiragana: &str) -> String {
-    let first_pass = transpose_codepoints_in_range(hiragana, 96, 12353, 12438);
+pub(crate) fn transliterate_hiragana_to_katakana_in_place(hiragana: &mut String) {
+    transpose_codepoints_in_range_in_place(hiragana, 96, 12353, 12438);
 
-    // TODO: don't create a new result, just mutate the first pass in-place.
+    let mut byte_index = 0;
+    let mut previous_original_char = None;
+
     // Find instances of long vowels, and convert them into long vowel marks (ー).
-    let chars = first_pass.chars().collect::<Vec<_>>();
-    let mut result = String::with_capacity(chars.len());
+    while byte_index < hiragana.len() {
+        let c = hiragana[byte_index..].chars().next().unwrap();
+        let replacement = match c {
+            'ア' | 'イ' | 'ウ' | 'エ' | 'オ'
+                if previous_original_char
+                    .is_some_and(|prev| katakana_vowel_map(prev) == Some(c) || prev == 'ー') =>
+            {
+                'ー'
+            }
+            _ => c,
+        };
 
-    for i in 0..chars.len() {
-        if i == 0 {
-            result.push(chars[i]);
-        } else if ['ア', 'イ', 'ウ', 'エ', 'オ'].contains(&chars[i])
-            && (katakana_vowel_map(chars[i - 1]) == Some(chars[i]) || chars[i - 1] == 'ー')
-        {
-            result.push('ー');
-        } else {
-            result.push(chars[i]);
-        }
+        replace_char_in_place(hiragana, byte_index, c, replacement);
+        previous_original_char = Some(c);
+        byte_index += c.len_utf8();
     }
+}
 
+pub fn transliterate_hiragana_to_katakana(hiragana: &str) -> String {
+    let mut result = hiragana.to_string();
+    transliterate_hiragana_to_katakana_in_place(&mut result);
     result
 }
 
