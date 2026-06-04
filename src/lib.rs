@@ -1,5 +1,6 @@
 mod kana_transliteration;
 mod text_normalization;
+mod util;
 
 use sqlite3_ext::{
     Connection, FromValue, Result, ValueRef, ValueType, function::Context, sqlite3_ext_fn,
