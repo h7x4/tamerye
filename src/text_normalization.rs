@@ -67,6 +67,26 @@ fn add_hiragana_dakuten(hiragana: char) -> Option<char> {
     })
 }
 
+fn expand_kana_digraphs_in_place(text: &mut String) {
+    let mut byte_index = 0;
+
+    while byte_index < text.len() {
+        let c = text[byte_index..].chars().next().unwrap();
+        let replacement = match c {
+            'ゟ' => Some("より"),
+            'ヿ' => Some("こと"),
+            _ => None,
+        };
+
+        if let Some(replacement) = replacement {
+            text.replace_range(byte_index..byte_index + c.len_utf8(), replacement);
+            byte_index += replacement.len();
+        } else {
+            byte_index += c.len_utf8();
+        }
+    }
+}
+
 fn replace_iteration_marks(text: &mut String) {
     let mut byte_index = 0;
     let mut previous_char = None;
@@ -102,6 +122,7 @@ fn replace_iteration_marks(text: &mut String) {
 pub fn normalize_japanese_text(text: &str) -> String {
     let mut text = transliterate_halfwidth_katakana_to_fullwidth_katakana(text);
     transliterate_katakana_to_hiragana_script_only_in_place(&mut text);
+    expand_kana_digraphs_in_place(&mut text);
     replace_iteration_marks(&mut text);
     expand_hiragana_long_vowel_marks_in_place(&mut text);
 
@@ -217,7 +238,6 @@ mod tests {
         assert_eq!(normalize_japanese_text(input), expected);
     }
 
-    #[ignore = "FIX ME"]
     #[test]
     fn test_normalize_jp_hiragana_yori() {
         let input = "ゟ";
@@ -225,7 +245,6 @@ mod tests {
         assert_eq!(normalize_japanese_text(input), expected);
     }
 
-    #[ignore = "FIX ME"]
     #[test]
     fn test_normalize_jp_katakana_koto() {
         let input = "ヿ";
