@@ -260,5 +260,13 @@
         };
       in custom-sqlite.sqlite;
     });
+
+    checks = forAllSystems (system: _: _: {
+      inherit (self.packages.${system})
+        sqlite-tamerye-static
+        sqlite-tamerye-static-cli
+        tamerye-shared-lib-android
+        ;
+    });
   };
 }
