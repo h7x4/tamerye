@@ -55,9 +55,9 @@
     });
 
     overlays.default = final: prev: {
-      tamerye-sqlite = self.packages.${final.system}.sqlite-tamerye-static;
-      tamerye-sqlite-cli = self.packages.${final.system}.sqlite-tamerye-static-cli;
-      tamerye-sqlite-android-shared-lib = self.packages.${final.system}.tamerye-shared-lib-android;
+      tamerye-sqlite = self.packages.${final.stdenv.hostPlatform.system}.sqlite-tamerye-static;
+      tamerye-sqlite-cli = self.packages.${final.stdenv.hostPlatform.system}.sqlite-tamerye-static-cli;
+      tamerye-sqlite-android-shared-lib = self.packages.${final.stdenv.hostPlatform.system}.tamerye-shared-lib-android;
     };
 
     packages = let
