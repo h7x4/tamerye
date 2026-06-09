@@ -86,7 +86,13 @@
           "platform-tools"
         ];
         localSystem = system;
-        crossSystem = lib.systems.examples.aarch64-android-prebuilt;
+        crossSystem = {
+          config = "aarch64-unknown-linux-android";
+          rust.rustcTarget = "aarch64-linux-android";
+          androidSdkVersion = "35";
+          androidNdkVersion = "28";
+          useAndroidPrebuilt = true;
+        };
         overlays = [
           (import rust-overlay)
         ];
