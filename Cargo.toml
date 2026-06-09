@@ -13,3 +13,7 @@ sqlite3_ext = { version = "0.2.1" }
 default = [ ]
 # default = [ "static" ]
 static = ["sqlite3_ext/static", "sqlite3_ext/static_modern"]
+
+[profile.release]
+strip = "debuginfo"
+lto = true
