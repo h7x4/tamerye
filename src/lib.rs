@@ -15,7 +15,7 @@ use crate::kana_transliteration::{
     transliterate_katakana_to_hiragana,
 };
 
-use crate::text_normalization::normalize_japanese_text;
+use crate::text_normalization::{normalize_japanese_text, split_characters};
 
 #[sqlite3_ext_fn(n_args = 1, deterministic, risk_level=Innocuous)]
 fn hiragana_to_katakana(ctx: &mut Context, args: &mut [&mut ValueRef]) -> Result<()> {
@@ -127,7 +127,21 @@ fn normalize_jp(ctx: &mut Context, args: &mut [&mut ValueRef]) -> Result<()> {
     Ok(())
 }
 
-#[sqlite3_ext_main(persistent)]
+#[sqlite3_ext_fn(n_args = 1, deterministic, risk_level=Innocuous)]
+fn split_chars(ctx: &mut Context, args: &mut [&mut ValueRef]) -> Result<()> {
+    if args[0].value_type() != ValueType::Text {
+        return Err(sqlite3_ext::Error::Module(
+            "split_chars requires a string argument".to_string(),
+        ));
+    }
+
+    let arg = args[0].get_str()?;
+    let result = split_characters(arg);
+    ctx.set_result(result)?;
+    Ok(())
+}
+
+#[sqlite3_ext_main]
 fn init(db: &Connection) -> Result<()> {
     db.create_scalar_function(
         "hiragana_to_katakana",
@@ -166,6 +180,8 @@ fn init(db: &Connection) -> Result<()> {
     )?;
 
     db.create_scalar_function("normalize_jp", &NORMALIZE_JP_OPTS, normalize_jp)?;
+
+    db.create_scalar_function("split_chars", &SPLIT_CHARS_OPTS, split_chars)?;
 
     Ok(())
 }
@@ -222,6 +238,20 @@ mod test {
             .collect()?;
 
         assert_eq!(results, vec!["あ".to_string(), "ア".to_string(),]);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_split_chars() -> Result<()> {
+        let conn = setup()?;
+        let results: Vec<_> = conn
+            .prepare("SELECT split_chars(normalize_jp('ラーメン'))")?
+            .query(())?
+            .map(|row| Ok(row[0].get_str()?.to_string()))
+            .collect()?;
+
+        assert_eq!(results, vec!["ら あ め ん".to_string()]);
 
         Ok(())
     }

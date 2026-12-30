@@ -129,9 +129,21 @@ pub fn normalize_japanese_text(text: &str) -> String {
     transliterate_fullwidth_romaji_to_halfwidth_romaji(&text)
 }
 
+pub fn split_characters(text: &str) -> String {
+    text.chars().flat_map(|c| [' ', c]).skip(1).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_split_characters() {
+        assert_eq!(split_characters(""), "");
+        assert_eq!(split_characters("か"), "か");
+        assert_eq!(split_characters("漢字とabc"), "漢 字 と a b c");
+        assert_eq!(split_characters("𠮟る"), "𠮟 る");
+    }
 
     #[test]
     fn test_normalize_jp_katakana_to_hiragana() {
